@@ -1,3 +1,8 @@
+# Ignore project related files
+PROJECT_OVERVIEW.md
+Meter - SWE - AI_ML Role Application Strategy.pdf
+.scratch/
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
@@ -221,3 +226,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Frontend / Node / Vite / macOS
+node_modules/
+frontend/dist/
+frontend/coverage/
+.env.local
+*.local
+.DS_Store
