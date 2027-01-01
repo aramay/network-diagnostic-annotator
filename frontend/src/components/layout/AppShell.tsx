@@ -1,57 +1,23 @@
 import * as React from "react";
 import {
-  Activity,
   AlertCircle,
   CheckCircle2,
-  ClipboardCheck,
-  FileCode2,
-  LayoutDashboard,
   Loader2,
   Network,
-  Ticket,
+  RefreshCw,
 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
-import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import type { HealthResponse } from "@/lib/api";
 
 export type ConnectionStatus = "loading" | "healthy" | "error";
 
-interface UpcomingSection {
-  id: string;
-  label: string;
-  description: string;
-  icon: React.ComponentType<{ className?: string }>;
-}
-
-const UPCOMING_SECTIONS: readonly UpcomingSection[] = [
-  {
-    id: "support-tickets",
-    label: "Support Tickets",
-    description: "Correlate incident reports & timelines",
-    icon: Ticket,
-  },
-  {
-    id: "device-configs",
-    label: "Device Configs",
-    description: "Inspect point-in-time device state",
-    icon: FileCode2,
-  },
-  {
-    id: "telemetry",
-    label: "Telemetry",
-    description: "Review synchronized routing & interface metrics",
-    icon: Activity,
-  },
-  {
-    id: "diagnostic-annotations",
-    label: "Diagnostic Annotations",
-    description: "Author structured root-cause reasoning",
-    icon: ClipboardCheck,
-  },
-];
-
 interface AppShellProps {
   connectionStatus: ConnectionStatus;
+  serviceInfo?: HealthResponse | null;
+  healthError?: string | null;
+  onRetryHealth?: () => void;
   children: React.ReactNode;
 }
 
@@ -86,11 +52,17 @@ function ConnectionStatusBadge({ status }: { status: ConnectionStatus }) {
   );
 }
 
-export function AppShell({ connectionStatus, children }: AppShellProps) {
+export function AppShell({
+  connectionStatus,
+  serviceInfo,
+  healthError,
+  onRetryHealth,
+  children,
+}: AppShellProps) {
   return (
     <div className="min-h-screen bg-muted/30 text-foreground flex flex-col">
-      <header className="sticky top-0 z-10 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+      <header className="sticky top-0 z-20 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
+        <div className="mx-auto flex h-16 max-w-[1680px] items-center justify-between gap-4 px-4 sm:px-6">
           <div className="flex items-center gap-3 min-w-0">
             <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-xs">
               <Network className="size-5" aria-hidden="true" />
@@ -105,78 +77,54 @@ export function AppShell({ connectionStatus, children }: AppShellProps) {
                 </Badge>
               </div>
               <p className="hidden text-xs text-muted-foreground sm:block">
-                Structured network incident correlation &amp; reasoning platform
+                Cross-layer network incident correlation &amp; structured root-cause annotation
               </p>
             </div>
           </div>
 
-          <ConnectionStatusBadge status={connectionStatus} />
+          <div className="flex items-center gap-2.5 shrink-0">
+            {connectionStatus === "healthy" && serviceInfo && (
+              <span className="hidden font-mono text-xs text-muted-foreground md:inline">
+                {serviceInfo.service} v{serviceInfo.version}
+              </span>
+            )}
+            <ConnectionStatusBadge status={connectionStatus} />
+          </div>
         </div>
       </header>
 
-      <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-6 sm:px-6 md:flex-row lg:px-8">
-        <aside className="w-full shrink-0 md:w-72">
-          <nav
-            aria-label="Workspace navigation"
-            className="rounded-xl border bg-card p-3 shadow-xs space-y-5"
-          >
-            <div>
-              <p className="px-2.5 pb-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                Workspace
+      {connectionStatus === "error" && (
+        <div
+          role="alert"
+          className="border-b border-destructive/30 bg-destructive/10 text-destructive"
+        >
+          <div className="mx-auto flex max-w-[1680px] flex-wrap items-center justify-between gap-3 px-4 py-2.5 text-sm sm:px-6">
+            <div className="flex items-center gap-2 min-w-0">
+              <AlertCircle className="size-4 shrink-0" aria-hidden="true" />
+              <p className="truncate sm:whitespace-normal">
+                <span className="font-medium">Backend service is unreachable.</span>{" "}
+                {healthError ?? "Confirm the local FastAPI server is running."}
               </p>
-              <div
-                aria-current="page"
-                className="flex items-center gap-2.5 rounded-lg bg-secondary px-3 py-2 text-sm font-medium text-secondary-foreground"
+            </div>
+            {onRetryHealth && (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                className="border-destructive/40 bg-background text-foreground hover:bg-destructive/10"
+                onClick={onRetryHealth}
               >
-                <LayoutDashboard className="size-4 shrink-0" aria-hidden="true" />
-                <span>System Overview</span>
-              </div>
-            </div>
+                <RefreshCw className="size-3.5" aria-hidden="true" />
+                <span>Retry</span>
+              </Button>
+            )}
+          </div>
+        </div>
+      )}
 
-            <div>
-              <p className="px-2.5 pb-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                Upcoming Modules
-              </p>
-              <ul className="space-y-1.5">
-                {UPCOMING_SECTIONS.map((section) => {
-                  const Icon = section.icon;
-                  return (
-                    <li key={section.id}>
-                      <button
-                        type="button"
-                        disabled
-                        aria-disabled="true"
-                        className={cn(
-                          "w-full rounded-lg border border-transparent px-3 py-2 text-left transition-colors",
-                          "cursor-not-allowed opacity-70",
-                        )}
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="flex items-center gap-2 text-sm font-medium text-foreground">
-                            <Icon
-                              className="size-4 shrink-0 text-muted-foreground"
-                              aria-hidden="true"
-                            />
-                            <span>{section.label}</span>
-                          </span>
-                          <Badge variant="outline" className="text-[10px] font-normal">
-                            Soon
-                          </Badge>
-                        </div>
-                        <p className="mt-1 pl-6 text-xs text-muted-foreground">
-                          {section.description}
-                        </p>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          </nav>
-        </aside>
-
-        <main className="min-w-0 flex-1 space-y-6">{children}</main>
-      </div>
+      <main className="mx-auto w-full max-w-[1680px] flex-1 px-4 py-4 sm:px-6">
+        {children}
+      </main>
     </div>
   );
 }

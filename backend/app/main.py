@@ -3,8 +3,16 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.adapters.local_json import (
+    JsonlAnnotationAdapter,
+    LocalJsonConfigAdapter,
+    LocalJsonRoutingAdapter,
+    LocalJsonTelemetryAdapter,
+    LocalJsonTicketAdapter,
+)
 from app.api import api_v1_router
 from app.config import Settings, get_settings
+from app.services.diagnostic import DiagnosticService
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -16,6 +24,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         version=resolved_settings.service_version,
     )
     application.state.settings = resolved_settings
+    application.state.diagnostic_service = DiagnosticService(
+        tickets=LocalJsonTicketAdapter(resolved_settings.fixtures_dir),
+        configs=LocalJsonConfigAdapter(resolved_settings.fixtures_dir),
+        telemetry=LocalJsonTelemetryAdapter(resolved_settings.fixtures_dir),
+        routing=LocalJsonRoutingAdapter(resolved_settings.fixtures_dir),
+        annotations=JsonlAnnotationAdapter(resolved_settings.annotations_file_path),
+    )
 
     application.add_middleware(
         CORSMiddleware,

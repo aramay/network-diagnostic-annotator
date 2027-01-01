@@ -1,32 +1,36 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  AlertTriangle,
-  CheckCircle2,
-  Clock,
-  Layers,
-  Loader2,
-  RefreshCw,
-  Server,
-  Tag,
-} from "lucide-react";
 
 import { AppShell } from "@/components/layout/AppShell";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { AnnotationPanel } from "@/components/workspace/AnnotationPanel";
+import { ContextView } from "@/components/workspace/ContextView";
+import { IncidentQueue, type QueueFilter } from "@/components/workspace/IncidentQueue";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { ApiError, fetchHealth, type HealthResponse } from "@/lib/api";
+  ApiError,
+  fetchDiagnosticContext,
+  fetchHealth,
+  fetchTickets,
+  submitDiagnosticAnnotation,
+  type DiagnosticAnnotationCreate,
+  type DiagnosticContext,
+  type HealthResponse,
+  type TicketSummary,
+} from "@/lib/api";
 
 type HealthState =
   | { status: "loading" }
   | { status: "healthy"; data: HealthResponse }
   | { status: "error"; message: string };
+
+type TicketsState =
+  | { status: "loading"; data: TicketSummary[] }
+  | { status: "loaded"; data: TicketSummary[] }
+  | { status: "error"; data: TicketSummary[]; message: string };
+
+type ContextState =
+  | { status: "idle"; data: null }
+  | { status: "loading"; data: null }
+  | { status: "loaded"; data: DiagnosticContext }
+  | { status: "error"; data: null; message: string };
 
 function isAbortError(error: unknown): boolean {
   return error instanceof DOMException && error.name === "AbortError";
@@ -34,12 +38,25 @@ function isAbortError(error: unknown): boolean {
 
 export function App() {
   const [health, setHealth] = useState<HealthState>({ status: "loading" });
-  const abortControllerRef = useRef<AbortController | null>(null);
+  const [ticketsState, setTicketsState] = useState<TicketsState>({
+    status: "loading",
+    data: [],
+  });
+  const [queueFilter, setQueueFilter] = useState<QueueFilter>("all");
+  const [selectedTicketId, setSelectedTicketId] = useState<string | null>(null);
+  const [contextState, setContextState] = useState<ContextState>({
+    status: "idle",
+    data: null,
+  });
+
+  const healthAbortRef = useRef<AbortController | null>(null);
+  const ticketsAbortRef = useRef<AbortController | null>(null);
+  const contextAbortRef = useRef<AbortController | null>(null);
 
   const checkHealth = useCallback(async () => {
-    abortControllerRef.current?.abort();
+    healthAbortRef.current?.abort();
     const controller = new AbortController();
-    abortControllerRef.current = controller;
+    healthAbortRef.current = controller;
 
     setHealth({ status: "loading" });
 
@@ -61,168 +78,170 @@ export function App() {
     }
   }, []);
 
+  const loadTickets = useCallback(async () => {
+    ticketsAbortRef.current?.abort();
+    const controller = new AbortController();
+    ticketsAbortRef.current = controller;
+
+    setTicketsState((prev) => ({ status: "loading", data: prev.data }));
+
+    try {
+      const tickets = await fetchTickets(undefined, controller.signal);
+      if (controller.signal.aborted) {
+        return;
+      }
+
+      setTicketsState({ status: "loaded", data: tickets });
+      setSelectedTicketId((current) => {
+        if (current && tickets.some((ticket) => ticket.ticket_id === current)) {
+          return current;
+        }
+        return tickets.length > 0 ? tickets[0].ticket_id : null;
+      });
+    } catch (error: unknown) {
+      if (controller.signal.aborted || isAbortError(error)) {
+        return;
+      }
+
+      const message =
+        error instanceof ApiError
+          ? error.message
+          : "Unexpected error while loading the incident queue.";
+      setTicketsState({ status: "error", data: [], message });
+    }
+  }, []);
+
+  const loadContext = useCallback(async (ticketId: string) => {
+    contextAbortRef.current?.abort();
+    const controller = new AbortController();
+    contextAbortRef.current = controller;
+
+    setContextState({ status: "loading", data: null });
+
+    try {
+      const context = await fetchDiagnosticContext(ticketId, controller.signal);
+      if (!controller.signal.aborted) {
+        setContextState({ status: "loaded", data: context });
+      }
+    } catch (error: unknown) {
+      if (controller.signal.aborted || isAbortError(error)) {
+        return;
+      }
+
+      const message =
+        error instanceof ApiError
+          ? error.message
+          : "Unexpected error while loading diagnostic context.";
+      setContextState({ status: "error", data: null, message });
+    }
+  }, []);
+
   useEffect(() => {
     void checkHealth();
+    void loadTickets();
+
     return () => {
-      abortControllerRef.current?.abort();
+      healthAbortRef.current?.abort();
+      ticketsAbortRef.current?.abort();
+      contextAbortRef.current?.abort();
     };
-  }, [checkHealth]);
+  }, [checkHealth, loadTickets]);
+
+  useEffect(() => {
+    if (!selectedTicketId) {
+      setContextState({ status: "idle", data: null });
+      return;
+    }
+
+    void loadContext(selectedTicketId);
+  }, [selectedTicketId, loadContext]);
+
+  const handleRetryHealth = useCallback(() => {
+    void checkHealth();
+    if (ticketsState.status === "error") {
+      void loadTickets();
+    }
+  }, [checkHealth, loadTickets, ticketsState.status]);
+
+  const handleSubmitAnnotation = useCallback(
+    async (payload: DiagnosticAnnotationCreate) => {
+      if (!selectedTicketId) {
+        throw new Error("No incident selected.");
+      }
+
+      const created = await submitDiagnosticAnnotation(selectedTicketId, payload);
+
+      setContextState((prev) => {
+        if (prev.status !== "loaded" || prev.data.ticket.ticket_id !== selectedTicketId) {
+          return prev;
+        }
+        return {
+          status: "loaded",
+          data: {
+            ...prev.data,
+            annotation_status: "annotated",
+            annotations: [...prev.data.annotations, created],
+          },
+        };
+      });
+
+      setTicketsState((prev) => ({
+        ...prev,
+        data: prev.data.map((ticket) =>
+          ticket.ticket_id === selectedTicketId
+            ? {
+                ...ticket,
+                annotation_status: "annotated",
+                annotation_count: ticket.annotation_count + 1,
+              }
+            : ticket,
+        ),
+      }));
+    },
+    [selectedTicketId],
+  );
 
   return (
-    <AppShell connectionStatus={health.status}>
-      <section className="space-y-1">
-        <h2 className="text-2xl font-semibold tracking-tight">System Overview</h2>
-        <p className="text-sm text-muted-foreground">
-          Verify live connectivity between the frontend workspace and the FastAPI diagnostic
-          backend before upcoming incident annotation modules are enabled.
-        </p>
-      </section>
+    <AppShell
+      connectionStatus={health.status}
+      serviceInfo={health.status === "healthy" ? health.data : null}
+      healthError={health.status === "error" ? health.message : null}
+      onRetryHealth={handleRetryHealth}
+    >
+      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[320px_minmax(0,1fr)_380px]">
+        <div className="xl:sticky xl:top-20 xl:max-h-[calc(100vh-6rem)] xl:flex xl:flex-col">
+          <IncidentQueue
+            tickets={ticketsState.data}
+            status={ticketsState.status}
+            errorMessage={ticketsState.status === "error" ? ticketsState.message : null}
+            filter={queueFilter}
+            onFilterChange={setQueueFilter}
+            selectedTicketId={selectedTicketId}
+            onSelectTicket={setSelectedTicketId}
+            onRetry={() => void loadTickets()}
+          />
+        </div>
 
-      <Card>
-        <CardHeader className="flex flex-row items-start justify-between gap-4">
-          <div className="space-y-1.5">
-            <CardTitle className="flex items-center gap-2 text-lg">
-              <Server className="size-5 text-muted-foreground" aria-hidden="true" />
-              <span>Backend Service Status</span>
-            </CardTitle>
-            <CardDescription>
-              Live health verification via <code className="font-mono text-xs">GET /api/v1/health</code>
-            </CardDescription>
-          </div>
+        <ContextView
+          context={contextState.status === "loaded" ? contextState.data : null}
+          status={contextState.status}
+          errorMessage={contextState.status === "error" ? contextState.message : null}
+          onRetry={() => {
+            if (selectedTicketId) {
+              void loadContext(selectedTicketId);
+            }
+          }}
+        />
 
-          {health.status === "healthy" && (
-            <Badge
-              variant="outline"
-              className="border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
-            >
-              <CheckCircle2 className="size-3.5" aria-hidden="true" />
-              <span>Healthy</span>
-            </Badge>
-          )}
-          {health.status === "error" && (
-            <Badge variant="destructive">
-              <AlertTriangle className="size-3.5" aria-hidden="true" />
-              <span>Offline</span>
-            </Badge>
-          )}
-          {health.status === "loading" && (
-            <Badge variant="secondary">
-              <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
-              <span>Checking</span>
-            </Badge>
-          )}
-        </CardHeader>
-
-        <CardContent>
-          {health.status === "loading" && (
-            <div
-              role="status"
-              aria-live="polite"
-              className="flex items-center gap-3 rounded-lg border bg-muted/40 p-4 text-sm text-muted-foreground"
-            >
-              <Loader2 className="size-4 shrink-0 animate-spin text-foreground" aria-hidden="true" />
-              <span>Checking backend availability...</span>
-            </div>
-          )}
-
-          {health.status === "healthy" && (
-            <dl className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <div className="rounded-lg border bg-muted/30 p-4">
-                <dt className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                  <Server className="size-3.5" aria-hidden="true" />
-                  <span>Service</span>
-                </dt>
-                <dd className="mt-1.5 font-mono text-sm font-medium text-foreground break-all">
-                  {health.data.service}
-                </dd>
-              </div>
-
-              <div className="rounded-lg border bg-muted/30 p-4">
-                <dt className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                  <Tag className="size-3.5" aria-hidden="true" />
-                  <span>Version</span>
-                </dt>
-                <dd className="mt-1.5 font-mono text-sm font-medium text-foreground">
-                  {health.data.version}
-                </dd>
-              </div>
-
-              <div className="rounded-lg border bg-muted/30 p-4">
-                <dt className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                  <Clock className="size-3.5" aria-hidden="true" />
-                  <span>Timestamp (UTC)</span>
-                </dt>
-                <dd className="mt-1.5 font-mono text-sm font-medium text-foreground break-all">
-                  {health.data.timestamp}
-                </dd>
-              </div>
-            </dl>
-          )}
-
-          {health.status === "error" && (
-            <div
-              role="alert"
-              className="rounded-lg border border-destructive/30 bg-destructive/5 p-4 space-y-2"
-            >
-              <p className="text-sm font-medium text-destructive">
-                Backend service is currently unreachable
-              </p>
-              <p className="text-sm text-muted-foreground">{health.message}</p>
-              <p className="text-xs text-muted-foreground">
-                Ensure the local FastAPI backend is running on{" "}
-                <code className="font-mono">http://127.0.0.1:8000</code>, then select Retry to
-                re-check connectivity.
-              </p>
-            </div>
-          )}
-        </CardContent>
-
-        <CardFooter className="justify-between gap-4 border-t pt-4">
-          <p className="text-xs text-muted-foreground">
-            {health.status === "healthy"
-              ? "Frontend-to-backend REST contract verified."
-              : health.status === "loading"
-                ? "Waiting for health response..."
-                : "Live workspace features require an active backend connection."}
-          </p>
-
-          {health.status === "error" ? (
-            <Button type="button" onClick={() => void checkHealth()}>
-              <RefreshCw className="size-4" aria-hidden="true" />
-              <span>Retry</span>
-            </Button>
-          ) : (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={health.status === "loading"}
-              onClick={() => void checkHealth()}
-            >
-              <RefreshCw className="size-3.5" aria-hidden="true" />
-              <span>Re-check</span>
-            </Button>
-          )}
-        </CardFooter>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
-            <Layers className="size-4 text-muted-foreground" aria-hidden="true" />
-            <span>Phase 1 Foundation Scope</span>
-          </CardTitle>
-          <CardDescription>
-            This foundation establishes the local monorepo architecture, design system primitives,
-            and typed health contract.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="text-sm text-muted-foreground">
-          Upcoming phases will populate the navigation modules with multi-source network incident
-          views, synchronized telemetry timelines, point-in-time configuration comparisons, and
-          structured ML diagnostic annotation workflows.
-        </CardContent>
-      </Card>
+        <div className="xl:sticky xl:top-20 xl:max-h-[calc(100vh-6rem)] xl:overflow-y-auto">
+          <AnnotationPanel
+            ticketId={selectedTicketId}
+            annotations={contextState.status === "loaded" ? contextState.data.annotations : []}
+            isLoadingContext={contextState.status === "loading"}
+            onSubmitAnnotation={handleSubmitAnnotation}
+          />
+        </div>
+      </div>
     </AppShell>
   );
 }

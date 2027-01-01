@@ -1,9 +1,12 @@
 """Typed runtime configuration loaded from environment variables."""
 
 from functools import lru_cache
+from pathlib import Path
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+BACKEND_ROOT = Path(__file__).resolve().parents[1]
 
 
 class Settings(BaseSettings):
@@ -25,6 +28,10 @@ class Settings(BaseSettings):
             "http://localhost:5173",
             "http://127.0.0.1:5173",
         ]
+    )
+    fixtures_dir: Path = Field(default_factory=lambda: BACKEND_ROOT / "data" / "fixtures")
+    annotations_file_path: Path = Field(
+        default_factory=lambda: BACKEND_ROOT / "data" / "annotations.jsonl"
     )
 
 

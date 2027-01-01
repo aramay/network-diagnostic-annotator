@@ -2,6 +2,7 @@
 PROJECT_OVERVIEW.md
 Meter - SWE - AI_ML Role Application Strategy.pdf
 .scratch/
+backend/data/annotations.jsonl
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
@@ -19,7 +20,7 @@ dist/
 downloads/
 eggs/
 .eggs/
-lib/
+/lib/
 lib64/
 parts/
 sdist/

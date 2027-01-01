@@ -1,0 +1,70 @@
+[
+  {
+    "ticket_id": "INC-2026-001",
+    "title": "Sudden reachability loss and severe packet drops on 203.0.113.0/24",
+    "summary": "Multiple external enterprise customers report intermittent unreachable endpoints and timeouts reaching services hosted in 203.0.113.0/24 starting around 14:15 UTC. Local edge alarms show no link flaps or hardware faults.",
+    "symptoms": [
+      "External probes from North America and Europe report 25-35% packet loss to 203.0.113.0/24",
+      "Traceroutes from several transit networks terminate in an unexpected autonomous system",
+      "No local interface state changes or chassis alarms on edge-rtr-iad01"
+    ],
+    "severity": "critical",
+    "created_at": "2026-02-18T14:22:00Z",
+    "incident_window_start": "2026-02-18T14:00:00Z",
+    "incident_window_end": "2026-02-18T14:55:00Z",
+    "site": "us-east-edge-01",
+    "device_id": "edge-rtr-iad01",
+    "affected_prefix": "203.0.113.0/24"
+  },
+  {
+    "ticket_id": "INC-2026-002",
+    "title": "Elevated cross-region RTT to 198.51.100.0/24 from European networks",
+    "summary": "Application latency monitors alerted on a >120 ms jump in round-trip time for traffic destined to 198.51.100.0/24 via border-rtr-fra02. Throughput remains mostly intact with minor tail loss.",
+    "symptoms": [
+      "Median RTT climbed from ~36 ms to ~165 ms starting at 09:30 UTC",
+      "Direct regional peering volume dropped sharply while backup transit utilization spiked",
+      "Interface error counters on border-rtr-fra02 remain clean"
+    ],
+    "severity": "high",
+    "created_at": "2026-02-17T09:40:00Z",
+    "incident_window_start": "2026-02-17T09:15:00Z",
+    "incident_window_end": "2026-02-17T10:10:00Z",
+    "site": "eu-west-core-02",
+    "device_id": "border-rtr-fra02",
+    "affected_prefix": "198.51.100.0/24"
+  },
+  {
+    "ticket_id": "INC-2026-003",
+    "title": "Sustained packet loss and TCP retransmissions on us-west-dc-01 uplink",
+    "summary": "Tenants behind 192.0.2.0/24 report choppy voice calls, stalled file transfers, and elevated TCP retransmissions. External synthetic reachability monitors still see normal BGP advertisements.",
+    "symptoms": [
+      "10-15% packet loss observed across traffic traversing agg-sw-sjc01",
+      "SNMP polling reports rapidly increasing input CRC/FCS errors on et-0/0/14",
+      "No recent configuration commits on agg-sw-sjc01"
+    ],
+    "severity": "high",
+    "created_at": "2026-02-16T19:15:00Z",
+    "incident_window_start": "2026-02-16T18:50:00Z",
+    "incident_window_end": "2026-02-16T19:45:00Z",
+    "site": "us-west-dc-01",
+    "device_id": "agg-sw-sjc01",
+    "affected_prefix": "192.0.2.0/24"
+  },
+  {
+    "ticket_id": "INC-2026-004",
+    "title": "Abrupt throughput cap and packet drops for 198.51.100.128/25 after maintenance",
+    "summary": "A regional customer on 198.51.100.128/25 reported sudden throughput degradation and packet drops beginning at 11:00 UTC, immediately following a routine edge policy maintenance window.",
+    "symptoms": [
+      "Sustained 11-17% packet drops whenever customer traffic exceeds ~50 Mbps",
+      "Round-trip latency elevated from ~14 ms to ~60 ms under moderate load",
+      "Zero physical link errors and stable external BGP routing"
+    ],
+    "severity": "medium",
+    "created_at": "2026-02-15T11:05:00Z",
+    "incident_window_start": "2026-02-15T10:40:00Z",
+    "incident_window_end": "2026-02-15T11:35:00Z",
+    "site": "ap-south-edge-01",
+    "device_id": "edge-rtr-sin01",
+    "affected_prefix": "198.51.100.128/25"
+  }
+]

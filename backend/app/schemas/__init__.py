@@ -1,5 +1,45 @@
 """Pydantic schemas for API request and response contracts."""
 
+from app.schemas.diagnostic import (
+    AnnotationStatus,
+    BgpEventType,
+    BgpUpdateEvent,
+    DeviceConfigSnapshot,
+    DiagnosticAnnotation,
+    DiagnosticAnnotationCreate,
+    DiagnosticContext,
+    EvidenceReference,
+    EvidenceSource,
+    RootCauseCategory,
+    RoutingContext,
+    RoutingSnapshot,
+    RpkiStatus,
+    SupportTicket,
+    TelemetryPoint,
+    TelemetrySeries,
+    TicketSeverity,
+    TicketSummary,
+)
 from app.schemas.health import HealthResponse
 
-__all__ = ["HealthResponse"]
+__all__ = [
+    "AnnotationStatus",
+    "BgpEventType",
+    "BgpUpdateEvent",
+    "DeviceConfigSnapshot",
+    "DiagnosticAnnotation",
+    "DiagnosticAnnotationCreate",
+    "DiagnosticContext",
+    "EvidenceReference",
+    "EvidenceSource",
+    "HealthResponse",
+    "RootCauseCategory",
+    "RoutingContext",
+    "RoutingSnapshot",
+    "RpkiStatus",
+    "SupportTicket",
+    "TelemetryPoint",
+    "TelemetrySeries",
+    "TicketSeverity",
+    "TicketSummary",
+]

@@ -1,0 +1,38 @@
+{
+  "INC-2026-001": {
+    "device_id": "edge-rtr-iad01",
+    "hostname": "edge-rtr-iad01.example.net",
+    "role": "edge-router",
+    "captured_at": "2026-02-18T14:25:00Z",
+    "last_change_summary": "Updated NTP server list and SNMP trap destination during routine baseline audit.",
+    "last_changed_at": "2026-02-06T09:10:00Z",
+    "config_snippet": "router bgp 64500\n  bgp router-id 203.0.113.1\n  neighbor 198.51.100.1 remote-as 64496\n  neighbor 198.51.100.1 description TRANSIT-A-IAD\n  address-family ipv4 unicast\n    network 203.0.113.0/24\n    neighbor 198.51.100.1 route-map EXPORT-PUBLIC-V4 out\n    neighbor 198.51.100.1 prefix-list IMPORT-ANY in\n!\ninterface et-0/0/1\n  description UPLINK-TRANSIT-A\n  mtu 9000\n  no shutdown"
+  },
+  "INC-2026-002": {
+    "device_id": "border-rtr-fra02",
+    "hostname": "border-rtr-fra02.example.net",
+    "role": "border-router",
+    "captured_at": "2026-02-17T09:45:00Z",
+    "last_change_summary": "Rotated BGP MD5 session authentication keys on backup transit peer.",
+    "last_changed_at": "2026-02-01T16:30:00Z",
+    "config_snippet": "router bgp 64501\n  bgp router-id 198.51.100.2\n  neighbor 192.0.2.10 remote-as 64497\n  neighbor 192.0.2.10 description IXP-FRA-PRIMARY\n  neighbor 192.0.2.14 remote-as 64504\n  neighbor 192.0.2.14 description TRANSIT-BACKUP-EU\n  address-family ipv4 unicast\n    network 198.51.100.0/24\n    neighbor 192.0.2.10 route-map PREFER-IXP in\n    neighbor 192.0.2.14 route-map BACKUP-LP-80 in\n!\ninterface et-0/0/4\n  description BORDER-TRANSIT-EU\n  mtu 9000\n  no shutdown"
+  },
+  "INC-2026-003": {
+    "device_id": "agg-sw-sjc01",
+    "hostname": "agg-sw-sjc01.example.net",
+    "role": "aggregation-switch",
+    "captured_at": "2026-02-16T19:20:00Z",
+    "last_change_summary": "Enabled LLDP telemetry export and verified optical DOM thresholds.",
+    "last_changed_at": "2026-01-28T22:00:00Z",
+    "config_snippet": "interface et-0/0/14\n  description UPLINK-CORE-SJC02-100G-LR4\n  mtu 9216\n  fec rs-fec\n  storm-control broadcast level 5.0\n  ip address 192.0.2.1/30\n  no shutdown\n!\nrouter bgp 64502\n  neighbor 192.0.2.2 remote-as 64502\n  address-family ipv4 unicast\n    network 192.0.2.0/24"
+  },
+  "INC-2026-004": {
+    "device_id": "edge-rtr-sin01",
+    "hostname": "edge-rtr-sin01.example.net",
+    "role": "edge-router",
+    "captured_at": "2026-02-15T11:10:00Z",
+    "last_change_summary": "Applied strict 50 Mbps ingress QoS policer and updated customer-edge ACL on xe-0/0/4.",
+    "last_changed_at": "2026-02-15T10:58:00Z",
+    "config_snippet": "policy-map CUST-EDGE-INGRESS-50M\n  class class-default\n    police rate 50 mbps burst 128 kbytes\n      conform-action transmit\n      exceed-action drop\n!\ninterface xe-0/0/4\n  description CUST-10G-UPLINK-198.51.100.128/25\n  bandwidth 10000000\n  service-policy input CUST-EDGE-INGRESS-50M\n  ip access-group CUST-EDGE-V4-IN in\n  no shutdown"
+  }
+}
