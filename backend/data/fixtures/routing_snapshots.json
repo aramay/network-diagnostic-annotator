@@ -1,0 +1,58 @@
+{
+  "INC-2026-001": {
+    "prefix": "203.0.113.0/24",
+    "origin_asn": 64510,
+    "rpki_status": "invalid",
+    "rpki_detail": "ROA mismatch: 203.0.113.0/24 is authorized for AS64500 (maxLength /24), observed originating from AS64510.",
+    "peer_count": 14,
+    "observed_as_paths": [
+      "64496 64505 64510",
+      "64498 64506 64510",
+      "64499 64505 64510"
+    ],
+    "collector": "route-views2",
+    "captured_at": "2026-02-18T14:25:00Z"
+  },
+  "INC-2026-002": {
+    "prefix": "198.51.100.0/24",
+    "origin_asn": 64501,
+    "rpki_status": "valid",
+    "rpki_detail": "ROA valid for AS64501 (maxLength /24); reduced peer visibility and elongated transit AS paths observed.",
+    "peer_count": 9,
+    "observed_as_paths": [
+      "64497 64504 64507 64508 64509 64501",
+      "64498 64504 64507 64509 64501",
+      "64499 64504 64507 64508 64509 64501"
+    ],
+    "collector": "route-views.amsix",
+    "captured_at": "2026-02-17T09:45:00Z"
+  },
+  "INC-2026-003": {
+    "prefix": "192.0.2.0/24",
+    "origin_asn": 64502,
+    "rpki_status": "valid",
+    "rpki_detail": "ROA valid for AS64502 (maxLength /24); full peer visibility and stable short AS paths.",
+    "peer_count": 34,
+    "observed_as_paths": [
+      "64496 64502",
+      "64497 64502",
+      "64498 64502"
+    ],
+    "collector": "route-views.sjc",
+    "captured_at": "2026-02-16T19:20:00Z"
+  },
+  "INC-2026-004": {
+    "prefix": "198.51.100.128/25",
+    "origin_asn": 64503,
+    "rpki_status": "valid",
+    "rpki_detail": "ROA valid for AS64503 (maxLength /25); no route churn or peer visibility loss detected.",
+    "peer_count": 31,
+    "observed_as_paths": [
+      "64496 64503",
+      "64499 64503",
+      "64500 64503"
+    ],
+    "collector": "route-views.sg",
+    "captured_at": "2026-02-15T11:10:00Z"
+  }
+}

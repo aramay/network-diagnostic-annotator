@@ -1,0 +1,74 @@
+{
+  "INC-2026-001": {
+    "device_id": "edge-rtr-iad01",
+    "interface_name": "et-0/0/1",
+    "points": [
+      {"timestamp": "2026-02-18T14:00:00Z", "latency_ms": 18.2, "packet_loss_pct": 0.0, "interface_errors": 0},
+      {"timestamp": "2026-02-18T14:05:00Z", "latency_ms": 18.5, "packet_loss_pct": 0.0, "interface_errors": 0},
+      {"timestamp": "2026-02-18T14:10:00Z", "latency_ms": 19.1, "packet_loss_pct": 0.1, "interface_errors": 0},
+      {"timestamp": "2026-02-18T14:15:00Z", "latency_ms": 94.8, "packet_loss_pct": 18.4, "interface_errors": 0},
+      {"timestamp": "2026-02-18T14:20:00Z", "latency_ms": 136.4, "packet_loss_pct": 31.2, "interface_errors": 0},
+      {"timestamp": "2026-02-18T14:25:00Z", "latency_ms": 142.0, "packet_loss_pct": 34.2, "interface_errors": 0},
+      {"timestamp": "2026-02-18T14:30:00Z", "latency_ms": 128.7, "packet_loss_pct": 29.6, "interface_errors": 0},
+      {"timestamp": "2026-02-18T14:35:00Z", "latency_ms": 119.3, "packet_loss_pct": 26.8, "interface_errors": 0},
+      {"timestamp": "2026-02-18T14:40:00Z", "latency_ms": 108.5, "packet_loss_pct": 22.1, "interface_errors": 0},
+      {"timestamp": "2026-02-18T14:45:00Z", "latency_ms": 62.4, "packet_loss_pct": 9.3, "interface_errors": 0},
+      {"timestamp": "2026-02-18T14:50:00Z", "latency_ms": 24.6, "packet_loss_pct": 1.2, "interface_errors": 0},
+      {"timestamp": "2026-02-18T14:55:00Z", "latency_ms": 19.4, "packet_loss_pct": 0.1, "interface_errors": 0}
+    ]
+  },
+  "INC-2026-002": {
+    "device_id": "border-rtr-fra02",
+    "interface_name": "et-0/0/4",
+    "points": [
+      {"timestamp": "2026-02-17T09:15:00Z", "latency_ms": 35.8, "packet_loss_pct": 0.0, "interface_errors": 0},
+      {"timestamp": "2026-02-17T09:20:00Z", "latency_ms": 36.2, "packet_loss_pct": 0.0, "interface_errors": 0},
+      {"timestamp": "2026-02-17T09:25:00Z", "latency_ms": 37.0, "packet_loss_pct": 0.0, "interface_errors": 0},
+      {"timestamp": "2026-02-17T09:30:00Z", "latency_ms": 148.5, "packet_loss_pct": 0.5, "interface_errors": 0},
+      {"timestamp": "2026-02-17T09:35:00Z", "latency_ms": 162.1, "packet_loss_pct": 0.8, "interface_errors": 0},
+      {"timestamp": "2026-02-17T09:40:00Z", "latency_ms": 169.4, "packet_loss_pct": 1.0, "interface_errors": 0},
+      {"timestamp": "2026-02-17T09:45:00Z", "latency_ms": 174.2, "packet_loss_pct": 1.1, "interface_errors": 0},
+      {"timestamp": "2026-02-17T09:50:00Z", "latency_ms": 166.8, "packet_loss_pct": 0.9, "interface_errors": 0},
+      {"timestamp": "2026-02-17T09:55:00Z", "latency_ms": 159.0, "packet_loss_pct": 0.7, "interface_errors": 0},
+      {"timestamp": "2026-02-17T10:00:00Z", "latency_ms": 154.3, "packet_loss_pct": 0.6, "interface_errors": 0},
+      {"timestamp": "2026-02-17T10:05:00Z", "latency_ms": 151.9, "packet_loss_pct": 0.5, "interface_errors": 0},
+      {"timestamp": "2026-02-17T10:10:00Z", "latency_ms": 149.2, "packet_loss_pct": 0.4, "interface_errors": 0}
+    ]
+  },
+  "INC-2026-003": {
+    "device_id": "agg-sw-sjc01",
+    "interface_name": "et-0/0/14",
+    "points": [
+      {"timestamp": "2026-02-16T18:50:00Z", "latency_ms": 8.9, "packet_loss_pct": 0.0, "interface_errors": 0},
+      {"timestamp": "2026-02-16T18:55:00Z", "latency_ms": 9.1, "packet_loss_pct": 0.0, "interface_errors": 0},
+      {"timestamp": "2026-02-16T19:00:00Z", "latency_ms": 9.4, "packet_loss_pct": 0.2, "interface_errors": 3},
+      {"timestamp": "2026-02-16T19:05:00Z", "latency_ms": 24.8, "packet_loss_pct": 8.4, "interface_errors": 64},
+      {"timestamp": "2026-02-16T19:10:00Z", "latency_ms": 31.2, "packet_loss_pct": 12.1, "interface_errors": 182},
+      {"timestamp": "2026-02-16T19:15:00Z", "latency_ms": 38.6, "packet_loss_pct": 14.8, "interface_errors": 347},
+      {"timestamp": "2026-02-16T19:20:00Z", "latency_ms": 41.3, "packet_loss_pct": 15.6, "interface_errors": 518},
+      {"timestamp": "2026-02-16T19:25:00Z", "latency_ms": 35.9, "packet_loss_pct": 13.4, "interface_errors": 462},
+      {"timestamp": "2026-02-16T19:30:00Z", "latency_ms": 33.7, "packet_loss_pct": 12.9, "interface_errors": 410},
+      {"timestamp": "2026-02-16T19:35:00Z", "latency_ms": 36.1, "packet_loss_pct": 14.1, "interface_errors": 489},
+      {"timestamp": "2026-02-16T19:40:00Z", "latency_ms": 29.4, "packet_loss_pct": 10.8, "interface_errors": 312},
+      {"timestamp": "2026-02-16T19:45:00Z", "latency_ms": 27.5, "packet_loss_pct": 9.7, "interface_errors": 275}
+    ]
+  },
+  "INC-2026-004": {
+    "device_id": "edge-rtr-sin01",
+    "interface_name": "xe-0/0/4",
+    "points": [
+      {"timestamp": "2026-02-15T10:40:00Z", "latency_ms": 13.8, "packet_loss_pct": 0.0, "interface_errors": 0},
+      {"timestamp": "2026-02-15T10:45:00Z", "latency_ms": 14.1, "packet_loss_pct": 0.0, "interface_errors": 0},
+      {"timestamp": "2026-02-15T10:50:00Z", "latency_ms": 14.0, "packet_loss_pct": 0.0, "interface_errors": 0},
+      {"timestamp": "2026-02-15T10:55:00Z", "latency_ms": 14.3, "packet_loss_pct": 0.0, "interface_errors": 0},
+      {"timestamp": "2026-02-15T11:00:00Z", "latency_ms": 54.6, "packet_loss_pct": 11.8, "interface_errors": 0},
+      {"timestamp": "2026-02-15T11:05:00Z", "latency_ms": 62.3, "packet_loss_pct": 15.2, "interface_errors": 0},
+      {"timestamp": "2026-02-15T11:10:00Z", "latency_ms": 67.9, "packet_loss_pct": 16.8, "interface_errors": 0},
+      {"timestamp": "2026-02-15T11:15:00Z", "latency_ms": 64.1, "packet_loss_pct": 14.9, "interface_errors": 0},
+      {"timestamp": "2026-02-15T11:20:00Z", "latency_ms": 59.8, "packet_loss_pct": 13.4, "interface_errors": 0},
+      {"timestamp": "2026-02-15T11:25:00Z", "latency_ms": 61.5, "packet_loss_pct": 14.1, "interface_errors": 0},
+      {"timestamp": "2026-02-15T11:30:00Z", "latency_ms": 56.2, "packet_loss_pct": 12.6, "interface_errors": 0},
+      {"timestamp": "2026-02-15T11:35:00Z", "latency_ms": 58.0, "packet_loss_pct": 13.0, "interface_errors": 0}
+    ]
+  }
+}

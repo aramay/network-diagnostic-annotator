@@ -1,0 +1,73 @@
+flowchart TB
+    subgraph Frontend["Frontend SPA (React + TypeScript + Vite)"]
+        MainEntry["main.tsx (React Root)"]
+        App["App.tsx (State & Orchestration)"]
+        AppShell["AppShell.tsx (Header & Health Banner)"]
+        IncidentQueue["IncidentQueue.tsx (Client-Side Filter & Selection)"]
+        ContextView["ContextView.tsx (Ticket, Config & Routing Panels)"]
+        TelemetryCharts["TelemetryCharts.tsx (Recharts Visualizations)"]
+        AnnotationPanel["AnnotationPanel.tsx (Form & Revision History)"]
+        ApiClient["lib/api.ts (Typed Fetch Client)"]
+        ViteProxy["vite.config.ts (Vite Dev Proxy /api)"]
+
+        MainEntry -->|"renders <App />"| App
+        App -->|"props: connectionStatus, serviceInfo, onRetryHealth"| AppShell
+        App -->|"props: tickets, filter, onSelectTicket"| IncidentQueue
+        App -->|"props: context, status, onRetry"| ContextView
+        ContextView -->|"props: telemetry, incidentTimestamp"| TelemetryCharts
+        App -->|"props: ticketId, annotations, onSubmitAnnotation"| AnnotationPanel
+        App -->|"fetchHealth, fetchTickets, fetchDiagnosticContext, submitDiagnosticAnnotation"| ApiClient
+        ApiClient -->|"HTTP fetch /api/v1/* (dev relative URL)"| ViteProxy
+    end
+
+    subgraph Backend["Backend ASGI App (Python + FastAPI + Pydantic)"]
+        AppFactory["main.py (create_app & CORSMiddleware)"]
+        Settings["config.py (Settings via pydantic-settings)"]
+        ApiV1["api/routes/__init__.py (api_v1_router /api/v1)"]
+        HealthRoute["api/routes/health.py (GET /health)"]
+        TicketsRoute["api/routes/tickets.py (Tickets & Annotations)"]
+        DiagService["services/diagnostic.py (DiagnosticService)"]
+
+        subgraph Adapters["adapters/local_json.py (implements adapters/protocols.py)"]
+            TicketAdapter["LocalJsonTicketAdapter (TicketAdapter)"]
+            ConfigAdapter["LocalJsonConfigAdapter (ConfigAdapter)"]
+            TelemetryAdapter["LocalJsonTelemetryAdapter (TelemetryAdapter)"]
+            RoutingAdapter["LocalJsonRoutingAdapter (RoutingAdapter)"]
+            AnnotationAdapter["JsonlAnnotationAdapter (AnnotationAdapter)"]
+        end
+
+        AppFactory -->|"loads typed config"| Settings
+        AppFactory -->|"mounts /api/v1"| ApiV1
+        AppFactory -->|"wires 5 adapters into app.state.diagnostic_service"| DiagService
+        ApiV1 -->|"includes health_router"| HealthRoute
+        ApiV1 -->|"includes tickets_router"| TicketsRoute
+        HealthRoute -->|"reads app.state.settings"| Settings
+        TicketsRoute -->|"list_tickets, get_diagnostic_context, create_annotation"| DiagService
+        DiagService -->|"list_tickets, get_ticket"| TicketAdapter
+        DiagService -->|"get_config_for_ticket"| ConfigAdapter
+        DiagService -->|"get_telemetry_for_ticket"| TelemetryAdapter
+        DiagService -->|"get_routing_for_ticket"| RoutingAdapter
+        DiagService -->|"list_annotations, append_annotation"| AnnotationAdapter
+    end
+
+    subgraph LocalStorage["Local Filesystem Storage (backend/data/)"]
+        TicketsFile["fixtures/tickets.json"]
+        ConfigsFile["fixtures/configs.json"]
+        TelemetryFile["fixtures/telemetry.json"]
+        RoutingFile["fixtures/routing_snapshots.json"]
+        AnnotationsFile["annotations.jsonl (append-only)"]
+    end
+
+    subgraph StandaloneCLI["Standalone Manual CLI (Not Wired to Runtime)"]
+        FetchScript["scripts/fetch_routeviews.py (CLI)"]
+        RouteViewsAPI["External RouteViews REST API (https://api.routeviews.org)"]
+
+        FetchScript -->|"HTTPS GET /prefix/, /rpki, /rib/peers (httpx)"| RouteViewsAPI
+    end
+
+    ViteProxy -->|"HTTP proxy to http://127.0.0.1:8000/api/*"| AppFactory
+    TicketAdapter -->|"File Read JSON"| TicketsFile
+    ConfigAdapter -->|"File Read JSON"| ConfigsFile
+    TelemetryAdapter -->|"File Read JSON"| TelemetryFile
+    RoutingAdapter -->|"File Read JSON (update_events=[])"| RoutingFile
+    AnnotationAdapter -->|"Thread-Locked Read & Append JSONL"| AnnotationsFile
